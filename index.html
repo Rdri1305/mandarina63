@@ -776,6 +776,19 @@
       scrollbar-width: thin;
       scrollbar-color: var(--accent-amber) #101216;
       cursor: grab;
+    }
+
+    .sticker-board.fade-right {
+      -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 56px), transparent 100%);
+      mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 56px), transparent 100%);
+    }
+
+    .sticker-board.fade-left {
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 100%);
+    }
+
+    .sticker-board.fade-left.fade-right {
       -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 calc(100% - 56px), transparent 100%);
       mask-image: linear-gradient(to right, transparent 0%, #000 32px, #000 calc(100% - 56px), transparent 100%);
     }
@@ -1357,6 +1370,16 @@
         if (Math.abs(walk) > 6) moved = true;
         board.scrollLeft = scrollStart - walk;
       });
+
+      function updateFade() {
+        const maxScroll = board.scrollWidth - board.clientWidth;
+        board.classList.toggle("fade-left", board.scrollLeft > 4);
+        board.classList.toggle("fade-right", maxScroll > 4 && board.scrollLeft < maxScroll - 4);
+      }
+
+      board.addEventListener("scroll", updateFade, { passive: true });
+      window.addEventListener("resize", updateFade);
+      requestAnimationFrame(updateFade);
     });
 
     // 4. Lightbox con zoom animado, movimiento sutil y ficha deslizable detrás de la foto
