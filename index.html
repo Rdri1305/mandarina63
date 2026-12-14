@@ -381,11 +381,60 @@
 
     /* Panel principal central */
     .panel {
+      position: relative;
       background: var(--bg-card);
       border: 1px solid var(--border-crt);
       padding: 1.35rem 1.75rem;
       backdrop-filter: blur(4px);
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Polaroids flotantes con efecto de hoja/péndulo */
+    .float-polaroid {
+      position: absolute;
+      z-index: 6;
+      background: #101216;
+      border: 1px solid var(--border-crt);
+      padding: 0.4rem;
+      width: 120px;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
+      transition: transform 0.18s ease-out;
+      will-change: transform;
+    }
+
+    .float-polaroid img {
+      width: 100%;
+      height: 104px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .float-polaroid span {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--accent-amber);
+      margin-top: 0.35rem;
+    }
+
+    .polaroid-mandarina {
+      top: -22px;
+      right: -28px;
+      --base-rot: 7deg;
+      transform: rotate(var(--base-rot));
+    }
+
+    .polaroid-eymi {
+      bottom: -24px;
+      left: -30px;
+      --base-rot: -8deg;
+      transform: rotate(var(--base-rot));
+    }
+
+    @media (max-width: 768px) {
+      .float-polaroid {
+        display: none;
+      }
     }
 
     .tag {
@@ -645,6 +694,10 @@
       </header>
 
       <main class="panel">
+        <div class="float-polaroid polaroid-mandarina">
+          <img src="./assets/polaroid_mandarina.jpg" alt="Mandarina" />
+          <span>Mandarina</span>
+        </div>
         <h1>Who is this man?</h1>
         <p>
           Entidad cítrica desterrada intentando comprender a los humanos entre streams cozy, caos ocasional, videojuegos y proyectos de ingeniería.
@@ -661,6 +714,10 @@
       </main>
 
       <section class="panel" aria-label="Pizarra de memes y stickers">
+        <div class="float-polaroid polaroid-eymi">
+          <img src="./assets/polaroid_eymi.jpg" alt="Eymi (Mi esposa)" />
+          <span>Eymi (Mi esposa)</span>
+        </div>
         <span class="tag">PIZARRA</span>
         <div class="sticker-board">
           <div class="sticker-item" style="transform: rotate(1.5deg);">
@@ -854,6 +911,24 @@
       masterGain.gain.setValueAtTime(masterGain.gain.value, now);
       masterGain.gain.linearRampToValueAtTime(isMuted ? 0 : 0.6, now + (isMuted ? 0.35 : 0.9));
       audioBtn.textContent = isMuted ? "AUDIO: OFF" : "AUDIO: ON";
+    });
+
+    // 3. Efecto de hoja / polaroid que sigue el movimiento del mouse
+    document.querySelectorAll(".float-polaroid").forEach((card) => {
+      const baseRot = getComputedStyle(card).getPropertyValue("--base-rot").trim() || "0deg";
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotY = x * 22;
+        const rotX = -y * 22;
+        const moveX = x * 10;
+        const moveY = y * 10;
+        card.style.transform = `perspective(400px) translate(${moveX}px, ${moveY}px) rotate(${baseRot}) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.06)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = `rotate(${baseRot})`;
+      });
     });
   </script>
 </body>
