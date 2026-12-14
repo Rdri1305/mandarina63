@@ -224,6 +224,7 @@
       flex-direction: column;
       gap: 1.25rem;
       width: 100%;
+      min-width: 0;
       margin: 0 auto;
     }
 
@@ -388,6 +389,7 @@
     .panel {
       position: relative;
       z-index: 1;
+      min-width: 0;
       background: var(--bg-card);
       border: 1px solid var(--border-crt);
       padding: 1.35rem 1.75rem;
@@ -436,6 +438,7 @@
       text-align: center;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
       transform-origin: 50% 6px;
+      transition: transform 0.16s ease-out;
       will-change: transform;
       user-select: none;
       -webkit-user-drag: none;
@@ -496,8 +499,8 @@
     }
 
     .polaroid-asistente {
-      top: -22px;
-      right: -34px;
+      top: 14px;
+      right: -38px;
       --base-rot: 6deg;
       transform: rotate(var(--base-rot));
     }
@@ -718,6 +721,8 @@
     .sticker-board {
       display: flex;
       flex-wrap: nowrap;
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       gap: 1rem;
       align-items: center;
@@ -725,6 +730,11 @@
       padding: 0.5rem 0.25rem 0.75rem;
       scrollbar-width: thin;
       scrollbar-color: var(--accent-amber) #101216;
+      cursor: grab;
+    }
+
+    .sticker-board.dragging {
+      cursor: grabbing;
     }
 
     .sticker-item {
@@ -1171,7 +1181,7 @@
       audioBtn.textContent = isMuted ? "AUDIO: OFF" : "AUDIO: ON";
     });
 
-    // 3. Física de péndulo con fricción para Mandarina & Eymi + proximidad para el resto
+    // 3. Efecto suave por proximidad para todas las polaroids
     function parseBaseDeg(el) {
       const varVal = getComputedStyle(el).getPropertyValue("--base-rot").trim();
       if (varVal) return parseFloat(varVal) || 0;
@@ -1189,26 +1199,18 @@
       }
     });
 
-    // Péndulos físicos (solo .float-polaroid: Mandarina y Eymi)
-    const pendulums = [];
-    document.querySelectorAll(".float-polaroid").forEach((el) => {
-      const baseDeg = parseBaseDeg(el);
-      pendulums.push({ el, baseDeg, angle: baseDeg, vel: 0 });
-    });
-
-    // Proximidad suave para stickers y arte
     const swayCards = [];
     function registerSway(selector, cfg) {
       document.querySelectorAll(selector).forEach((el) => {
         swayCards.push({ el, baseDeg: parseBaseDeg(el), cfg, active: false });
       });
     }
-    registerSway(".sticker-item", { radius: 150, swing: 12, tilt: 13, scale: 1.05 });
-    registerSway(".art-item", { radius: 190, swing: 9, tilt: 11, scale: 1.04 });
+    registerSway(".float-polaroid", { radius: 220, swing: 16, tilt: 14, scale: 1.05 });
+    registerSway(".sticker-item", { radius: 150, swing: 10, tilt: 11, scale: 1.04 });
+    registerSway(".art-item", { radius: 190, swing: 8, tilt: 10, scale: 1.03 });
 
     let pointerX = -9999;
     let pointerY = -9999;
-    let prevPointerX = null;
     let swayRaf = null;
 
     function updateSway() {
@@ -1237,50 +1239,51 @@
       }
     }
 
-    function stepPendulums() {
-      const stiffness = 0.032;
-      const friction = 0.935;
-      for (const p of pendulums) {
-        const force = -stiffness * (p.angle - p.baseDeg);
-        p.vel = (p.vel + force) * friction;
-        p.angle += p.vel;
-        if (Math.abs(p.angle - p.baseDeg) > 70) {
-          p.angle = p.baseDeg + Math.sign(p.angle - p.baseDeg) * 70;
-          p.vel *= -0.4;
-        }
-        p.el.style.transform = `rotate(${p.angle}deg)`;
-      }
-      requestAnimationFrame(stepPendulums);
-    }
-    requestAnimationFrame(stepPendulums);
-
     document.addEventListener("mousemove", (e) => {
-      const vx = prevPointerX === null ? 0 : e.clientX - prevPointerX;
-      prevPointerX = e.clientX;
       pointerX = e.clientX;
       pointerY = e.clientY;
-
-      // Golpe / impulso de velocidad al pasar rápido cerca o encima de Mandarina / Eymi
-      for (const p of pendulums) {
-        const rect = p.el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dist = Math.hypot(pointerX - cx, pointerY - cy);
-        if (dist < 140) {
-          const proximity = 1 - dist / 140;
-          const kick = Math.max(-2.8, Math.min(2.8, -vx * 0.06 * proximity));
-          p.vel += kick;
-        }
-      }
-
       if (!swayRaf) swayRaf = requestAnimationFrame(updateSway);
     });
 
     document.addEventListener("mouseleave", () => {
-      prevPointerX = null;
       pointerX = -9999;
       pointerY = -9999;
       if (!swayRaf) swayRaf = requestAnimationFrame(updateSway);
+    });
+
+    // Arrastrar para desplazar el carrusel horizontal de PIZARRA / GALERÍA
+    let suppressCardClick = false;
+    document.querySelectorAll(".sticker-board").forEach((board) => {
+      let isDown = false;
+      let startX = 0;
+      let scrollStart = 0;
+      let moved = false;
+
+      board.addEventListener("mousedown", (e) => {
+        isDown = true;
+        moved = false;
+        startX = e.pageX - board.offsetLeft;
+        scrollStart = board.scrollLeft;
+        board.classList.add("dragging");
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!isDown) return;
+        isDown = false;
+        board.classList.remove("dragging");
+        if (moved) {
+          suppressCardClick = true;
+          setTimeout(() => { suppressCardClick = false; }, 60);
+        }
+      });
+
+      board.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        const x = e.pageX - board.offsetLeft;
+        const walk = x - startX;
+        if (Math.abs(walk) > 6) moved = true;
+        board.scrollLeft = scrollStart - walk;
+      });
     });
 
     // 4. Lightbox con zoom animado, movimiento sutil y ficha deslizable detrás de la foto
@@ -1353,6 +1356,7 @@
 
     document.querySelectorAll(".float-polaroid, .sticker-item, .art-item").forEach((card) => {
       card.addEventListener("click", (e) => {
+        if (suppressCardClick) return;
         e.stopPropagation();
         const img = card.querySelector("img");
         const label = card.querySelector("span");
