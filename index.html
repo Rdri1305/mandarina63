@@ -425,8 +425,18 @@
       text-align: center;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
       transform-origin: 50% 6px;
-      transition: transform 0.08s ease-out;
       will-change: transform;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .float-polaroid img,
+    .sticker-item img,
+    .art-item img,
+    .lightbox-card img {
+      user-select: none;
+      -webkit-user-drag: none;
+      pointer-events: none;
     }
 
     /* Chinche visual en el punto central superior */
@@ -1119,7 +1129,7 @@
       audioBtn.textContent = isMuted ? "AUDIO: OFF" : "AUDIO: ON";
     });
 
-    // 3. Efecto de hoja / péndulo por PROXIMIDAD (reacciona al acercar el mouse)
+    // 3. Física de péndulo con fricción para Mandarina & Eymi + proximidad para el resto
     function parseBaseDeg(el) {
       const varVal = getComputedStyle(el).getPropertyValue("--base-rot").trim();
       if (varVal) return parseFloat(varVal) || 0;
@@ -1130,19 +1140,33 @@
       return 0;
     }
 
+    // Evitar arrastrar imágenes accidentalmente en cualquier polaroid o visor
+    document.addEventListener("dragstart", (e) => {
+      if (e.target.closest(".float-polaroid, .sticker-item, .art-item, .lightbox-card")) {
+        e.preventDefault();
+      }
+    });
+
+    // Péndulos físicos (solo .float-polaroid: Mandarina y Eymi)
+    const pendulums = [];
+    document.querySelectorAll(".float-polaroid").forEach((el) => {
+      const baseDeg = parseBaseDeg(el);
+      pendulums.push({ el, baseDeg, angle: baseDeg, vel: 0 });
+    });
+
+    // Proximidad suave para stickers y arte
     const swayCards = [];
     function registerSway(selector, cfg) {
       document.querySelectorAll(selector).forEach((el) => {
         swayCards.push({ el, baseDeg: parseBaseDeg(el), cfg, active: false });
       });
     }
-
-    registerSway(".float-polaroid", { radius: 220, swing: 24, tilt: 20, scale: 1.08 });
     registerSway(".sticker-item", { radius: 150, swing: 12, tilt: 13, scale: 1.05 });
     registerSway(".art-item", { radius: 190, swing: 9, tilt: 11, scale: 1.04 });
 
     let pointerX = -9999;
     let pointerY = -9999;
+    let prevPointerX = null;
     let swayRaf = null;
 
     function updateSway() {
@@ -1171,13 +1195,47 @@
       }
     }
 
+    function stepPendulums() {
+      const stiffness = 0.045;
+      const friction = 0.94;
+      for (const p of pendulums) {
+        const force = -stiffness * (p.angle - p.baseDeg);
+        p.vel = (p.vel + force) * friction;
+        p.angle += p.vel;
+        if (Math.abs(p.angle - p.baseDeg) > 48) {
+          p.angle = p.baseDeg + Math.sign(p.angle - p.baseDeg) * 48;
+          p.vel *= -0.45;
+        }
+        p.el.style.transform = `rotate(${p.angle}deg)`;
+      }
+      requestAnimationFrame(stepPendulums);
+    }
+    requestAnimationFrame(stepPendulums);
+
     document.addEventListener("mousemove", (e) => {
+      const vx = prevPointerX === null ? 0 : e.clientX - prevPointerX;
+      prevPointerX = e.clientX;
       pointerX = e.clientX;
       pointerY = e.clientY;
+
+      // Golpe / impulso de velocidad al pasar rápido cerca o encima de Mandarina / Eymi
+      for (const p of pendulums) {
+        const rect = p.el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dist = Math.hypot(pointerX - cx, pointerY - cy);
+        if (dist < 140) {
+          const proximity = 1 - dist / 140;
+          const kick = Math.max(-5.5, Math.min(5.5, -vx * 0.12 * proximity));
+          p.vel += kick;
+        }
+      }
+
       if (!swayRaf) swayRaf = requestAnimationFrame(updateSway);
     });
 
     document.addEventListener("mouseleave", () => {
+      prevPointerX = null;
       pointerX = -9999;
       pointerY = -9999;
       if (!swayRaf) swayRaf = requestAnimationFrame(updateSway);
