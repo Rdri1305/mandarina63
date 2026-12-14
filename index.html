@@ -402,12 +402,15 @@
 
     .panel-board {
       z-index: 3;
-      padding-left: 9.5rem;
+    }
+
+    .panel-board .sticker-board {
+      padding-left: 8.5rem;
     }
 
     @media (max-width: 768px) {
-      .panel-board {
-        padding-left: 1.75rem;
+      .panel-board .sticker-board {
+        padding-left: 0.25rem;
       }
     }
 
@@ -551,28 +554,42 @@
       color: rgba(234, 226, 211, 0.55);
     }
 
-    /* Tarjeta de info que sale desde atrás al hacer click en la foto */
+    /* Tarjeta de info que se desliza suavemente desde atrás de la foto */
     .lightbox-info {
-      position: absolute;
+      position: relative;
       z-index: 1;
-      right: 0;
-      width: 250px;
+      flex: 0 0 auto;
+      width: 0;
+      padding: 0;
+      margin: 0;
       background: rgba(24, 26, 31, 0.96);
-      border: 1px solid var(--accent-amber);
+      border: 0 solid var(--accent-amber);
       border-left: none;
-      padding: 1.1rem 1.2rem;
       text-align: left;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      overflow: hidden;
       opacity: 0;
-      transform: translateX(-20px) scale(0.92);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+      transform: translateX(-28px);
       pointer-events: none;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      transition:
+        width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.35s ease,
+        border-width 0.25s ease;
+    }
+
+    .lightbox-info-inner {
+      width: 220px;
     }
 
     .lightbox-stage.show-info .lightbox-info {
-      position: relative;
+      width: 260px;
+      padding: 1.1rem 1.2rem;
+      border-width: 1px;
+      border-left-width: 0;
       opacity: 1;
-      transform: translateX(0) scale(1);
+      transform: translateX(0);
       pointer-events: auto;
     }
 
@@ -595,13 +612,24 @@
         flex-direction: column;
       }
       .lightbox-info {
-        border-left: 1px solid var(--accent-amber);
-        border-top: none;
         width: min(82vw, 320px);
-        transform: translateY(-20px) scale(0.92);
+        max-height: 0;
+        transform: translateY(-20px);
+        transition:
+          max-height 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.35s ease;
+      }
+      .lightbox-info-inner {
+        width: 100%;
       }
       .lightbox-stage.show-info .lightbox-info {
-        transform: translateY(0) scale(1);
+        width: min(82vw, 320px);
+        max-height: 200px;
+        border-left-width: 1px;
+        border-top-width: 0;
+        transform: translateY(0);
       }
     }
 
@@ -1091,7 +1119,7 @@
       audioBtn.textContent = isMuted ? "AUDIO: OFF" : "AUDIO: ON";
     });
 
-    // 3. Efecto de hoja / péndulo en TODAS las polaroids (giro desde la chinche superior)
+    // 3. Efecto de hoja / péndulo por PROXIMIDAD (reacciona al acercar el mouse)
     function parseBaseDeg(el) {
       const varVal = getComputedStyle(el).getPropertyValue("--base-rot").trim();
       if (varVal) return parseFloat(varVal) || 0;
@@ -1102,28 +1130,58 @@
       return 0;
     }
 
-    function attachPolaroidSway(selector, intensity) {
-      document.querySelectorAll(selector).forEach((card) => {
-        const baseDeg = parseBaseDeg(card);
-        card.dataset.baseDeg = baseDeg;
-        card.addEventListener("mousemove", (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = (e.clientX - rect.left) / rect.width - 0.5;
-          const y = (e.clientY - rect.top) / rect.height - 0.5;
-          const swing = x * intensity.swing;
-          const rotY = x * intensity.tilt;
-          const rotX = -y * intensity.tilt;
-          card.style.transform = `perspective(500px) rotate(${baseDeg + swing}deg) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${intensity.scale})`;
-        });
-        card.addEventListener("mouseleave", () => {
-          card.style.transform = `rotate(${baseDeg}deg)`;
-        });
+    const swayCards = [];
+    function registerSway(selector, cfg) {
+      document.querySelectorAll(selector).forEach((el) => {
+        swayCards.push({ el, baseDeg: parseBaseDeg(el), cfg, active: false });
       });
     }
 
-    attachPolaroidSway(".float-polaroid", { swing: 26, tilt: 22, scale: 1.08 });
-    attachPolaroidSway(".sticker-item", { swing: 12, tilt: 14, scale: 1.06 });
-    attachPolaroidSway(".art-item", { swing: 9, tilt: 11, scale: 1.04 });
+    registerSway(".float-polaroid", { radius: 220, swing: 24, tilt: 20, scale: 1.08 });
+    registerSway(".sticker-item", { radius: 150, swing: 12, tilt: 13, scale: 1.05 });
+    registerSway(".art-item", { radius: 190, swing: 9, tilt: 11, scale: 1.04 });
+
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let swayRaf = null;
+
+    function updateSway() {
+      swayRaf = null;
+      for (const item of swayCards) {
+        const rect = item.el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = pointerX - cx;
+        const dy = pointerY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < item.cfg.radius) {
+          const strength = 1 - dist / item.cfg.radius;
+          const nx = Math.max(-1, Math.min(1, dx / item.cfg.radius));
+          const ny = Math.max(-1, Math.min(1, dy / item.cfg.radius));
+          const swing = nx * item.cfg.swing * strength;
+          const rotY = nx * item.cfg.tilt * strength;
+          const rotX = -ny * item.cfg.tilt * strength;
+          const sc = 1 + (item.cfg.scale - 1) * strength;
+          item.el.style.transform = `perspective(500px) rotate(${item.baseDeg + swing}deg) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${sc})`;
+          item.active = true;
+        } else if (item.active) {
+          item.el.style.transform = `rotate(${item.baseDeg}deg)`;
+          item.active = false;
+        }
+      }
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      if (!swayRaf) swayRaf = requestAnimationFrame(updateSway);
+    });
+
+    document.addEventListener("mouseleave", () => {
+      pointerX = -9999;
+      pointerY = -9999;
+      if (!swayRaf) swayRaf = requestAnimationFrame(updateSway);
+    });
 
     // 4. Lightbox con zoom animado, movimiento sutil y ficha deslizable detrás de la foto
     const photoDescriptions = {
@@ -1149,8 +1207,10 @@
           <span class="lightbox-hint">[ click en la foto: info · afuera o ESC: cerrar ]</span>
         </div>
         <aside class="lightbox-info" id="lb-info">
-          <h3 id="lb-info-title"></h3>
-          <p id="lb-info-desc"></p>
+          <div class="lightbox-info-inner">
+            <h3 id="lb-info-title"></h3>
+            <p id="lb-info-desc"></p>
+          </div>
         </aside>
       </div>
     `;
