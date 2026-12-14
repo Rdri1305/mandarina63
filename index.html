@@ -35,6 +35,11 @@
       padding: 0;
     }
 
+    /* Escala base un poco más grande para mejor lectura al 100% */
+    html {
+      font-size: 18px;
+    }
+
     /* Cursor retro personalizado (cruz pixelada ámbar) */
     body {
       min-height: 100vh;
@@ -47,7 +52,7 @@
       cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M11 2h2v7h7v2h-7v7h-2v-7H4v-2h7z' fill='%23E08E55' stroke='%23181A1F' stroke-width='1.5'/></svg>") 12 12, crosshair;
     }
 
-    a, button, .enter-overlay {
+    a, button, .enter-overlay, .float-polaroid, .sticker-item, .art-item {
       cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M5 3l14 9-6 2-3 6z' fill='%2355C7E8' stroke='%23181A1F' stroke-width='1.5'/></svg>") 4 3, pointer;
     }
 
@@ -382,6 +387,7 @@
     /* Panel principal central */
     .panel {
       position: relative;
+      z-index: 1;
       background: var(--bg-card);
       border: 1px solid var(--border-crt);
       padding: 1.35rem 1.75rem;
@@ -389,44 +395,71 @@
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
     }
 
-    /* Polaroids flotantes con efecto de hoja/péndulo */
+    /* Eleva los paneles con polaroids flotantes para que nunca queden debajo de otro panel */
+    .panel-hero {
+      z-index: 4;
+    }
+
+    .panel-board {
+      z-index: 3;
+    }
+
+    /* Polaroids flotantes con chinche en el punto central superior */
     .float-polaroid {
       position: absolute;
-      z-index: 6;
+      z-index: 7;
       background: #101216;
       border: 1px solid var(--border-crt);
-      padding: 0.4rem;
-      width: 120px;
+      padding: 0.45rem;
+      width: 145px;
       text-align: center;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.75);
-      transition: transform 0.18s ease-out;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.8);
+      transform-origin: 50% 6px;
+      transition: transform 0.22s ease-out;
       will-change: transform;
+    }
+
+    /* Chinche visual en el punto central superior */
+    .float-polaroid::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FF8E8E, var(--accent-crimson) 65%, #5E1C1C);
+      border: 1px solid #0A0B0D;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      z-index: 2;
+      pointer-events: none;
     }
 
     .float-polaroid img {
       width: 100%;
-      height: 104px;
+      height: 126px;
       object-fit: cover;
       display: block;
     }
 
     .float-polaroid span {
       display: block;
-      font-size: 0.65rem;
+      font-size: 0.68rem;
       color: var(--accent-amber);
       margin-top: 0.35rem;
     }
 
     .polaroid-mandarina {
-      top: -22px;
-      right: -28px;
+      top: -24px;
+      right: -34px;
       --base-rot: 7deg;
       transform: rotate(var(--base-rot));
     }
 
     .polaroid-eymi {
-      bottom: -24px;
-      left: -30px;
+      bottom: -36px;
+      left: -38px;
       --base-rot: -8deg;
       transform: rotate(var(--base-rot));
     }
@@ -435,6 +468,70 @@
       .float-polaroid {
         display: none;
       }
+    }
+
+    /* Lightbox / visor ampliado con difuminado y zoom animado */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: rgba(10, 8, 12, 0.74);
+      backdrop-filter: blur(12px);
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .lightbox-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .lightbox-card {
+      background: #101216;
+      border: 1px solid var(--accent-amber);
+      padding: 0.75rem 0.75rem 1rem;
+      max-width: min(86vw, 680px);
+      max-height: 86vh;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.9);
+      transform: scale(0.72);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .lightbox-overlay.open .lightbox-card {
+      transform: scale(1);
+    }
+
+    .lightbox-card img {
+      display: block;
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      display: block;
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--accent-amber);
+      letter-spacing: 0.06em;
+    }
+
+    .lightbox-hint {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.65rem;
+      color: rgba(234, 226, 211, 0.55);
     }
 
     .tag {
@@ -512,6 +609,9 @@
       text-align: center;
       transform: rotate(-2deg);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+      transform-origin: 50% 8%;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
     }
 
     .sticker-item img {
@@ -538,6 +638,9 @@
       text-align: center;
       transform: rotate(-1deg);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      transform-origin: 50% 8%;
+      transition: transform 0.18s ease-out;
+      will-change: transform;
     }
 
     .art-item img {
@@ -693,7 +796,7 @@
         </nav>
       </header>
 
-      <main class="panel">
+      <main class="panel panel-hero">
         <div class="float-polaroid polaroid-mandarina">
           <img src="./assets/polaroid_mandarina.jpg" alt="Mandarina" />
           <span>Mandarina</span>
@@ -713,7 +816,7 @@
         <div class="status-line">● ESTADO: Investigando humanos // Modo Cozy</div>
       </main>
 
-      <section class="panel" aria-label="Pizarra de memes y stickers">
+      <section class="panel panel-board" aria-label="Pizarra de memes y stickers">
         <div class="float-polaroid polaroid-eymi">
           <img src="./assets/polaroid_eymi.jpg" alt="Eymi (Mi esposa)" />
           <span>Eymi (Mi esposa)</span>
@@ -913,22 +1016,93 @@
       audioBtn.textContent = isMuted ? "AUDIO: OFF" : "AUDIO: ON";
     });
 
-    // 3. Efecto de hoja / polaroid que sigue el movimiento del mouse
-    document.querySelectorAll(".float-polaroid").forEach((card) => {
-      const baseRot = getComputedStyle(card).getPropertyValue("--base-rot").trim() || "0deg";
-      card.addEventListener("mousemove", (e) => {
-        const rect = card.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        const rotY = x * 22;
-        const rotX = -y * 22;
-        const moveX = x * 10;
-        const moveY = y * 10;
-        card.style.transform = `perspective(400px) translate(${moveX}px, ${moveY}px) rotate(${baseRot}) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.06)`;
+    // 3. Efecto de hoja / péndulo en TODAS las polaroids (giro desde la chinche superior)
+    function parseBaseDeg(el) {
+      const varVal = getComputedStyle(el).getPropertyValue("--base-rot").trim();
+      if (varVal) return parseFloat(varVal) || 0;
+      const inlineMatch = (el.getAttribute("style") || "").match(/rotate\(([-\d.]+)deg\)/);
+      if (inlineMatch) return parseFloat(inlineMatch[1]) || 0;
+      if (el.classList.contains("sticker-item")) return -2;
+      if (el.classList.contains("art-item")) return -1;
+      return 0;
+    }
+
+    function attachPolaroidSway(selector, intensity) {
+      document.querySelectorAll(selector).forEach((card) => {
+        const baseDeg = parseBaseDeg(card);
+        card.dataset.baseDeg = baseDeg;
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          const swing = x * intensity.swing;
+          const rotY = x * intensity.tilt;
+          const rotX = -y * intensity.tilt;
+          card.style.transform = `perspective(500px) rotate(${baseDeg + swing}deg) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(${intensity.scale})`;
+        });
+        card.addEventListener("mouseleave", () => {
+          card.style.transform = `rotate(${baseDeg}deg)`;
+        });
       });
-      card.addEventListener("mouseleave", () => {
-        card.style.transform = `rotate(${baseRot})`;
+    }
+
+    attachPolaroidSway(".float-polaroid", { swing: 16, tilt: 14, scale: 1.05 });
+    attachPolaroidSway(".sticker-item", { swing: 7, tilt: 8, scale: 1.04 });
+    attachPolaroidSway(".art-item", { swing: 5, tilt: 6, scale: 1.03 });
+
+    // 4. Lightbox con zoom animado y movimiento sutil al mover el mouse
+    const lb = document.createElement("div");
+    lb.className = "lightbox-overlay";
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.innerHTML = `
+      <div class="lightbox-card" id="lb-card">
+        <img id="lb-img" src="" alt="" />
+        <span class="lightbox-caption" id="lb-caption"></span>
+        <span class="lightbox-hint">[ click afuera o ESC para cerrar ]</span>
+      </div>
+    `;
+    document.body.appendChild(lb);
+
+    const lbCard = document.getElementById("lb-card");
+    const lbImg = document.getElementById("lb-img");
+    const lbCaption = document.getElementById("lb-caption");
+
+    function openLightbox(src, caption) {
+      lbImg.src = src;
+      lbImg.alt = caption;
+      lbCaption.textContent = caption;
+      lbCard.style.transform = "";
+      lb.classList.add("open");
+    }
+
+    function closeLightbox() {
+      lbCard.style.transform = "scale(0.72)";
+      lb.classList.remove("open");
+    }
+
+    document.querySelectorAll(".float-polaroid, .sticker-item, .art-item").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const img = card.querySelector("img");
+        const label = card.querySelector("span");
+        if (img) openLightbox(img.src, label ? label.textContent : img.alt);
       });
+    });
+
+    lb.addEventListener("click", (e) => {
+      if (e.target === lb) closeLightbox();
+    });
+
+    lb.addEventListener("mousemove", (e) => {
+      if (!lb.classList.contains("open")) return;
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      lbCard.style.transform = `perspective(700px) translate(${x * 18}px, ${y * 12}px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg) scale(1)`;
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lb.classList.contains("open")) closeLightbox();
     });
   </script>
 </body>
