@@ -514,7 +514,45 @@
 
     @media (max-width: 768px) {
       .float-polaroid {
-        display: none;
+        width: 82px;
+        padding: 0.25rem;
+      }
+      .float-polaroid::before {
+        width: 7px;
+        height: 7px;
+        top: 2px;
+      }
+      .float-polaroid img {
+        height: 68px;
+      }
+      .float-polaroid span {
+        font-size: 0.56rem;
+        margin-top: 0.22rem;
+        line-height: 1.15;
+      }
+      .panel-hero {
+        padding-right: 6rem;
+      }
+      .polaroid-mandarina {
+        top: -14px;
+        right: -4px;
+        --base-rot: 5deg;
+      }
+      .panel-board .tag,
+      .panel-gallery .tag {
+        margin-bottom: 1.6rem;
+      }
+      .polaroid-eymi {
+        top: -16px;
+        right: -4px;
+        bottom: auto;
+        left: auto;
+        --base-rot: -5deg;
+      }
+      .polaroid-asistente {
+        top: -16px;
+        right: -4px;
+        --base-rot: 5deg;
       }
     }
 
