@@ -932,6 +932,14 @@
         </div>
         <span class="tag">PIZARRA</span>
         <div class="sticker-board">
+          <div class="sticker-item" style="transform: rotate(-1.5deg);">
+            <img src="./assets/sticker_emoronga.jpg" alt="Emoronga" />
+            <span>Emoronga</span>
+          </div>
+          <div class="sticker-item" style="transform: rotate(2deg);">
+            <img src="./assets/sticker_pearto.jpg" alt="pearto" />
+            <span>pearto</span>
+          </div>
           <div class="sticker-item" style="transform: rotate(1.5deg);">
             <img src="./assets/sticker_weso.jpg" alt="el weso" />
             <span>el weso</span>
@@ -1196,15 +1204,15 @@
     }
 
     function stepPendulums() {
-      const stiffness = 0.045;
-      const friction = 0.94;
+      const stiffness = 0.032;
+      const friction = 0.935;
       for (const p of pendulums) {
         const force = -stiffness * (p.angle - p.baseDeg);
         p.vel = (p.vel + force) * friction;
         p.angle += p.vel;
-        if (Math.abs(p.angle - p.baseDeg) > 48) {
-          p.angle = p.baseDeg + Math.sign(p.angle - p.baseDeg) * 48;
-          p.vel *= -0.45;
+        if (Math.abs(p.angle - p.baseDeg) > 70) {
+          p.angle = p.baseDeg + Math.sign(p.angle - p.baseDeg) * 70;
+          p.vel *= -0.4;
         }
         p.el.style.transform = `rotate(${p.angle}deg)`;
       }
@@ -1226,7 +1234,7 @@
         const dist = Math.hypot(pointerX - cx, pointerY - cy);
         if (dist < 140) {
           const proximity = 1 - dist / 140;
-          const kick = Math.max(-5.5, Math.min(5.5, -vx * 0.12 * proximity));
+          const kick = Math.max(-2.8, Math.min(2.8, -vx * 0.06 * proximity));
           p.vel += kick;
         }
       }
@@ -1245,6 +1253,8 @@
     const photoDescriptions = {
       "Mandarina": "El avatar clásico de Mandarina mientras llega el definitivo.",
       "Eymi (Mi esposita)": "Dibujo especial hecho en Krita dentro de los backrooms.",
+      "Emoronga": "No es una fase, mamá. Solo necesita un abrazo y música triste.",
+      "pearto": "La legendaria pera-Teto contemplando la planicie infinita.",
       "el weso": "Un perrito motosierra muy serio vigilando la pizarra.",
       "gato alien": "Visitante verde de otra galaxia encontrado en el ascensor.",
       "asistente": "El asistente oficial encargado del caos controlado.",
