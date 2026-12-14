@@ -408,9 +408,20 @@
       padding-left: 8.5rem;
     }
 
+    .panel-gallery {
+      z-index: 2;
+    }
+
+    .panel-gallery .sticker-board {
+      padding-right: 8.5rem;
+    }
+
     @media (max-width: 768px) {
       .panel-board .sticker-board {
         padding-left: 0.25rem;
+      }
+      .panel-gallery .sticker-board {
+        padding-right: 0.25rem;
       }
     }
 
@@ -481,6 +492,13 @@
       bottom: -24px;
       left: -34px;
       --base-rot: -8deg;
+      transform: rotate(var(--base-rot));
+    }
+
+    .polaroid-asistente {
+      top: -22px;
+      right: -34px;
+      --base-rot: 6deg;
       transform: rotate(var(--base-rot));
     }
 
@@ -932,6 +950,22 @@
         </div>
         <span class="tag">PIZARRA</span>
         <div class="sticker-board">
+          <div class="sticker-item" style="transform: rotate(1.5deg);">
+            <img src="./assets/sticker_mexican.jpg" alt="mexican" />
+            <span>mexican</span>
+          </div>
+          <div class="sticker-item" style="transform: rotate(-2deg);">
+            <img src="./assets/sticker_lain.png" alt="lain why are you doing?" />
+            <span>lain why are you doing?</span>
+          </div>
+          <div class="sticker-item" style="transform: rotate(2deg);">
+            <img src="./assets/sticker_boccccchi.jpg" alt="Boccccchi" />
+            <span>Boccccchi</span>
+          </div>
+          <div class="sticker-item" style="transform: rotate(-1.5deg);">
+            <img src="./assets/sticker_ummant.jpg" alt="umma'nt" />
+            <span>umma'nt</span>
+          </div>
           <div class="sticker-item" style="transform: rotate(-1.5deg);">
             <img src="./assets/sticker_emoronga.jpg" alt="Emoronga" />
             <span>Emoronga</span>
@@ -948,10 +982,6 @@
             <img src="./assets/sticker_alien.jpg" alt="gato alien" style="object-position: center 45%;" />
             <span>gato alien</span>
           </div>
-          <div class="sticker-item" style="transform: rotate(2deg);">
-            <img src="./assets/sticker_asistente.jpg" alt="asistente" />
-            <span>asistente</span>
-          </div>
           <div class="sticker-item">
             <img src="./assets/sticker_gatito.jpg" alt="meimei" />
             <span>meimei</span>
@@ -959,7 +989,11 @@
         </div>
       </section>
 
-      <section class="panel" aria-label="Galería de arte y diseño">
+      <section class="panel panel-gallery" aria-label="Galería de arte y diseño">
+        <div class="float-polaroid polaroid-asistente">
+          <img src="./assets/sticker_asistente.jpg" alt="asistente" />
+          <span>asistente</span>
+        </div>
         <span class="tag">GALERÍA</span>
         <div class="sticker-board">
           <div class="art-item" style="transform: rotate(1deg);">
@@ -1253,6 +1287,10 @@
     const photoDescriptions = {
       "Mandarina": "El avatar clásico de Mandarina mientras llega el definitivo.",
       "Eymi (Mi esposita)": "Dibujo especial hecho en Krita dentro de los backrooms.",
+      "mexican": "Mirada seria de perro legendario en baja resolución.",
+      "lain why are you doing?": "Lain juzgándote silenciosamente desde el Wired.",
+      "Boccccchi": "Ansiedad social nivel: mutación con brazos extra.",
+      "umma'nt": "Desaprobación total en formato chibi.",
       "Emoronga": "No es una fase, mamá. Solo necesita un abrazo y música triste.",
       "pearto": "La legendaria pera-Teto contemplando la planicie infinita.",
       "el weso": "Un perrito motosierra muy serio vigilando la pizarra.",
