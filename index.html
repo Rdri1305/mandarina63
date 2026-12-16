@@ -397,15 +397,53 @@
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
     }
 
-    /* Eleva los paneles con polaroids flotantes para que nunca queden debajo de otro panel */
-    .panel-hero {
+    /* Fila superior: Who is this man? + Mini reproductor de YouTube */
+    .hero-row {
+      position: relative;
       z-index: 4;
-      padding-right: 9.5rem;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 1.25rem;
+      align-items: stretch;
     }
 
-    @media (max-width: 768px) {
-      .panel-hero {
-        padding-right: 1.1rem;
+    .panel-hero {
+      z-index: 2;
+    }
+
+    .panel-radio {
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .yt-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--border-crt);
+      background: #0A0B0D;
+      overflow: hidden;
+      margin-top: 0.25rem;
+    }
+
+    .yt-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .radio-tip {
+      font-size: 0.68rem;
+      color: rgba(234, 226, 211, 0.58);
+      margin-top: 0.65rem;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 960px) {
+      .hero-row {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -539,7 +577,8 @@
         --base-rot: 5deg;
       }
       .panel-board .tag,
-      .panel-gallery .tag {
+      .panel-gallery .tag,
+      .panel-radio .tag {
         margin-bottom: 1.6rem;
       }
       .polaroid-eymi {
@@ -1019,25 +1058,43 @@
         </nav>
       </header>
 
-      <main class="panel panel-hero">
+      <div class="hero-row">
         <div class="float-polaroid polaroid-mandarina">
           <img src="./assets/polaroid_mandarina.jpg" alt="Mandarina" />
           <span>Mandarina</span>
         </div>
-        <h1>Who is this man?</h1>
-        <p>
-          Entidad cítrica desterrada intentando comprender a los humanos entre streams cozy, caos ocasional, videojuegos y proyectos de ingeniería.
-        </p>
-        <p>
-          Aquí suelo experimentar con código, hardware, arte retro y cualquier cosa rara que se me ocurra en directo.
-        </p>
-        <p style="font-size: 0.85rem; line-height: 1.7; opacity: 0.9;">
-          <strong style="color: var(--accent-amber);">&gt; EN DIRECTO:</strong> Charlando chill, jugando indies/terror y probando proyectos raros.<br />
-          <strong style="color: var(--accent-amber);">&gt; INTERESES:</strong> Ingeniería, hardware, arte, música, estética VHS y caos ocasional.<br />
-          <strong style="color: var(--accent-amber);">&gt; LEMA:</strong> <em>"Bueno en todo, experto en nada."</em>
-        </p>
-        <div class="status-line">● ESTADO: Investigando humanos // Modo Cozy</div>
-      </main>
+
+        <main class="panel panel-hero">
+          <h1>Who is this man?</h1>
+          <p>
+            Entidad cítrica desterrada intentando comprender a los humanos entre streams cozy, caos ocasional, videojuegos y proyectos de ingeniería.
+          </p>
+          <p>
+            Aquí suelo experimentar con código, hardware, arte retro y cualquier cosa rara que se me ocurra en directo.
+          </p>
+          <p style="font-size: 0.85rem; line-height: 1.7; opacity: 0.9;">
+            <strong style="color: var(--accent-amber);">&gt; EN DIRECTO:</strong> Charlando chill, jugando indies/terror y probando proyectos raros.<br />
+            <strong style="color: var(--accent-amber);">&gt; INTERESES:</strong> Ingeniería, hardware, arte, música, estética VHS y caos ocasional.<br />
+            <strong style="color: var(--accent-amber);">&gt; LEMA:</strong> <em>"Bueno en todo, experto en nada."</em>
+          </p>
+          <div class="status-line">● ESTADO: Investigando humanos // Modo Cozy</div>
+        </main>
+
+        <aside class="panel panel-radio" aria-label="Reproductor de YouTube">
+          <div>
+            <span class="tag">RADIO // SONANDO_AHORA</span>
+            <div class="yt-frame-wrap">
+              <iframe
+                src="https://www.youtube.com/embed/OWDcn7hl16A"
+                title="Radio YouTube Mandarina63"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+          <p class="radio-tip">[ Tip: apaga AUDIO abajo si reproduces el video ]</p>
+        </aside>
+      </div>
 
       <section class="panel panel-board" aria-label="Pizarra de memes y stickers">
         <div class="float-polaroid polaroid-eymi">
