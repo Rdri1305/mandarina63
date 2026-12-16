@@ -415,16 +415,50 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .panel-radio .tag {
+      align-self: flex-start;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Reproductor de YouTube con marco estilo Polaroid */
+    .yt-polaroid {
+      width: 100%;
+      background: #101216;
+      border: 1px solid var(--border-crt);
+      padding: 0.5rem 0.5rem 0.75rem;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
+      transform: rotate(-1.5deg);
+      position: relative;
+    }
+
+    .yt-polaroid::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FF8E8E, var(--accent-crimson) 65%, #5E1C1C);
+      border: 1px solid #0A0B0D;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      z-index: 2;
+      pointer-events: none;
     }
 
     .yt-frame-wrap {
       width: 100%;
       aspect-ratio: 16 / 9;
-      border: 1px solid var(--border-crt);
+      border: 1px solid rgba(224, 142, 85, 0.25);
       background: #0A0B0D;
       overflow: hidden;
-      margin-top: 0.25rem;
     }
 
     .yt-frame-wrap iframe {
@@ -434,11 +468,19 @@
       display: block;
     }
 
+    .yt-polaroid-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--accent-amber);
+      margin-top: 0.45rem;
+      letter-spacing: 0.04em;
+    }
+
     .radio-tip {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: rgba(234, 226, 211, 0.58);
-      margin-top: 0.65rem;
-      margin-bottom: 0;
+      margin: 0;
+      text-align: center;
     }
 
     @media (max-width: 960px) {
@@ -1081,8 +1123,8 @@
         </main>
 
         <aside class="panel panel-radio" aria-label="Reproductor de YouTube">
-          <div>
-            <span class="tag">RADIO // SONANDO_AHORA</span>
+          <span class="tag">RADIO // SONANDO_AHORA</span>
+          <div class="yt-polaroid">
             <div class="yt-frame-wrap">
               <iframe
                 src="https://www.youtube.com/embed/OWDcn7hl16A"
@@ -1091,6 +1133,7 @@
                 allowfullscreen>
               </iframe>
             </div>
+            <span class="yt-polaroid-label">♪ tema recomendado</span>
           </div>
           <p class="radio-tip">[ Tip: apaga AUDIO abajo si reproduces el video ]</p>
         </aside>
