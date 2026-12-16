@@ -397,66 +397,39 @@
       box-shadow: 0 0 30px rgba(0, 0, 0, 0.75);
     }
 
-    /* Fila superior: Who is this man? + Mini reproductor de YouTube */
-    .hero-row {
-      position: relative;
-      z-index: 4;
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 1.25rem;
-      align-items: stretch;
-    }
-
-    .panel-hero {
-      z-index: 2;
-    }
-
-    .panel-radio {
-      z-index: 2;
+    /* Cajón desplegable superior de Radio + Audio MIDI */
+    .top-radio-drawer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      z-index: 18;
+      width: min(92vw, 390px);
+      transform: translate(-50%, calc(-100% + 30px));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      gap: 0.75rem;
     }
 
-    .panel-radio .tag {
-      align-self: flex-start;
-      margin-bottom: 0.25rem;
+    .top-radio-drawer:hover,
+    .top-radio-drawer.open {
+      transform: translate(-50%, 0);
     }
 
-    /* Reproductor de YouTube con marco estilo Polaroid */
-    .yt-polaroid {
+    .top-radio-body {
       width: 100%;
-      background: #101216;
-      border: 1px solid var(--border-crt);
-      padding: 0.5rem 0.5rem 0.75rem;
-      text-align: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8);
-      transform: rotate(-1.5deg);
-      position: relative;
-    }
-
-    .yt-polaroid::before {
-      content: "";
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #FF8E8E, var(--accent-crimson) 65%, #5E1C1C);
-      border: 1px solid #0A0B0D;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
-      z-index: 2;
-      pointer-events: none;
+      background: rgba(24, 26, 31, 0.96);
+      border: 1px solid var(--accent-amber);
+      border-top: none;
+      padding: 0.75rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
     }
 
     .yt-frame-wrap {
       width: 100%;
       aspect-ratio: 16 / 9;
-      border: 1px solid rgba(224, 142, 85, 0.25);
+      border: 1px solid rgba(224, 142, 85, 0.3);
       background: #0A0B0D;
       overflow: hidden;
     }
@@ -468,24 +441,53 @@
       display: block;
     }
 
-    .yt-polaroid-label {
-      display: block;
-      font-size: 0.72rem;
+    .top-radio-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.55rem;
+      font-size: 0.7rem;
       color: var(--accent-amber);
-      margin-top: 0.45rem;
-      letter-spacing: 0.04em;
     }
 
-    .radio-tip {
-      font-size: 0.66rem;
-      color: rgba(234, 226, 211, 0.58);
-      margin: 0;
-      text-align: center;
+    .top-radio-controls .audio-btn {
+      font-size: 0.68rem;
+      padding: 0.3rem 0.6rem;
     }
 
-    @media (max-width: 960px) {
-      .hero-row {
-        grid-template-columns: 1fr;
+    .top-radio-tab {
+      background: rgba(24, 26, 31, 0.95);
+      border: 1px solid var(--accent-amber);
+      border-top: none;
+      color: var(--accent-amber);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.7rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      height: 30px;
+      padding: 0 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+    }
+
+    .top-radio-tab .play-tri {
+      color: var(--accent-cyan);
+      font-size: 0.75rem;
+    }
+
+    /* Eleva los paneles con polaroids flotantes para que nunca queden debajo de otro panel */
+    .panel-hero {
+      z-index: 4;
+      padding-right: 9.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .panel-hero {
+        padding-right: 6rem;
       }
     }
 
@@ -1043,6 +1045,27 @@
   <div class="crt-overlay"></div>
   <div class="vhs-tracking"></div>
 
+  <!-- Cajón desplegable superior de Radio + Audio -->
+  <div class="top-radio-drawer" id="top-radio-drawer">
+    <div class="top-radio-body">
+      <div class="yt-frame-wrap">
+        <iframe
+          src="https://www.youtube.com/embed/OWDcn7hl16A"
+          title="Radio YouTube Mandarina63"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <div class="top-radio-controls">
+        <span>♪ RADIO // TEMA_RECOMENDADO</span>
+        <button class="pixel-btn audio-btn" id="audio-toggle">AUDIO: ON</button>
+      </div>
+    </div>
+    <button class="top-radio-tab" id="top-radio-tab" type="button" aria-label="Abrir reproductor de música">
+      <span class="play-tri">▶</span> RADIO / AUDIO
+    </button>
+  </div>
+
   <!-- Pantalla difuminada de entrada -->
   <div class="enter-overlay" id="enter-overlay">
     <div class="enter-box">
@@ -1100,44 +1123,25 @@
         </nav>
       </header>
 
-      <div class="hero-row">
+      <main class="panel panel-hero">
         <div class="float-polaroid polaroid-mandarina">
           <img src="./assets/polaroid_mandarina.jpg" alt="Mandarina" />
           <span>Mandarina</span>
         </div>
-
-        <main class="panel panel-hero">
-          <h1>Who is this man?</h1>
-          <p>
-            Entidad cítrica desterrada intentando comprender a los humanos entre streams cozy, caos ocasional, videojuegos y proyectos de ingeniería.
-          </p>
-          <p>
-            Aquí suelo experimentar con código, hardware, arte retro y cualquier cosa rara que se me ocurra en directo.
-          </p>
-          <p style="font-size: 0.85rem; line-height: 1.7; opacity: 0.9;">
-            <strong style="color: var(--accent-amber);">&gt; EN DIRECTO:</strong> Charlando chill, jugando indies/terror y probando proyectos raros.<br />
-            <strong style="color: var(--accent-amber);">&gt; INTERESES:</strong> Ingeniería, hardware, arte, música, estética VHS y caos ocasional.<br />
-            <strong style="color: var(--accent-amber);">&gt; LEMA:</strong> <em>"Bueno en todo, experto en nada."</em>
-          </p>
-          <div class="status-line">● ESTADO: Investigando humanos // Modo Cozy</div>
-        </main>
-
-        <aside class="panel panel-radio" aria-label="Reproductor de YouTube">
-          <span class="tag">RADIO // SONANDO_AHORA</span>
-          <div class="yt-polaroid">
-            <div class="yt-frame-wrap">
-              <iframe
-                src="https://www.youtube.com/embed/OWDcn7hl16A"
-                title="Radio YouTube Mandarina63"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen>
-              </iframe>
-            </div>
-            <span class="yt-polaroid-label">♪ tema recomendado</span>
-          </div>
-          <p class="radio-tip">[ Tip: apaga AUDIO abajo si reproduces el video ]</p>
-        </aside>
-      </div>
+        <h1>Who is this man?</h1>
+        <p>
+          Entidad cítrica desterrada intentando comprender a los humanos entre streams cozy, caos ocasional, videojuegos y proyectos de ingeniería.
+        </p>
+        <p>
+          Aquí suelo experimentar con código, hardware, arte retro y cualquier cosa rara que se me ocurra en directo.
+        </p>
+        <p style="font-size: 0.85rem; line-height: 1.7; opacity: 0.9;">
+          <strong style="color: var(--accent-amber);">&gt; EN DIRECTO:</strong> Charlando chill, jugando indies/terror y probando proyectos raros.<br />
+          <strong style="color: var(--accent-amber);">&gt; INTERESES:</strong> Ingeniería, hardware, arte, música, estética VHS y caos ocasional.<br />
+          <strong style="color: var(--accent-amber);">&gt; LEMA:</strong> <em>"Bueno en todo, experto en nada."</em>
+        </p>
+        <div class="status-line">● ESTADO: Investigando humanos // Modo Cozy</div>
+      </main>
 
       <section class="panel panel-board" aria-label="Pizarra de memes y stickers">
         <div class="float-polaroid polaroid-eymi">
@@ -1244,8 +1248,6 @@
       </div>
     </aside>
   </div>
-
-  <button class="pixel-btn audio-toggle" id="audio-toggle" hidden>AUDIO: ON</button>
 
   <script>
     // 1. Estática VHS en canvas
@@ -1354,6 +1356,17 @@
       }
       scheduleLoop();
     }
+
+    // Toggle táctil para el cajón superior de radio (útil en celular)
+    const radioDrawer = document.getElementById("top-radio-drawer");
+    const radioTab = document.getElementById("top-radio-tab");
+    radioTab.addEventListener("click", (e) => {
+      e.stopPropagation();
+      radioDrawer.classList.toggle("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!radioDrawer.contains(e.target)) radioDrawer.classList.remove("open");
+    });
 
     overlay.addEventListener("click", () => {
       overlay.classList.add("hidden");
